@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PULSE — Health & Fitness Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:#f4f3ef;min-height:100vh;padding:2rem 1rem;}
+  .root{max-width:1100px;margin:0 auto;}
+  .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:#1a1a1a;letter-spacing:-0.5px;}
+  .logo span{color:#E24B4A;}
+  .sub{font-size:13px;color:#888;margin-top:2px;}
+  .date-pill{font-size:12px;color:#888;background:#fff;border:0.5px solid #e0dfd8;border-radius:8px;padding:6px 14px;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
+  .kpi{border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+  .kpi .lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;}
+  .kpi .val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;line-height:1;}
+  .kpi .s{font-size:12px;margin-top:5px;}
+  .kpi .dot{position:absolute;right:-10px;bottom:-10px;width:50px;height:50px;border-radius:50%;opacity:.2;background:#fff;}
+  .k1{background:#E24B4A;}.k1 .lbl,.k1 .val,.k1 .s{color:#fff;}
+  .k2{background:#378ADD;}.k2 .lbl,.k2 .val,.k2 .s{color:#fff;}
+  .k3{background:#1D9E75;}.k3 .lbl,.k3 .val,.k3 .s{color:#fff;}
+  .k4{background:#BA7517;}.k4 .lbl,.k4 .val,.k4 .s{color:#fff;}
+
+  .section-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#999;margin:1.25rem 0 .75rem;}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+  .g3{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;}
+  .card{background:#fff;border:0.5px solid #e0dfd8;border-radius:12px;padding:1.25rem;}
+  .ct{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:3px;}
+  .cm{font-size:12px;color:#999;margin-bottom:12px;}
+
+  .legend-row{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap;}
+  .li{display:flex;align-items:center;gap:5px;font-size:12px;color:#888;}
+  .ls{width:10px;height:10px;border-radius:2px;}
+
+  .activity-list{list-style:none;}
+  .ai{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:0.5px solid #e0dfd8;}
+  .ai:last-child{border-bottom:none;}
+  .aico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .an{font-size:13px;font-weight:500;color:#1a1a1a;}
+  .at{font-size:12px;color:#999;}
+  .ac{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-left:auto;}
+
+  .goal-item{margin-bottom:12px;}
+  .gh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+  .gl{color:#1a1a1a;font-weight:500;}
+  .gp{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+  .gbg{height:8px;border-radius:99px;background:#f0efe8;overflow:hidden;}
+  .gf{height:8px;border-radius:99px;}
+
+  .water-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0;}
+  .wcup{width:100%;aspect-ratio:1;border-radius:8px;border:0.5px solid #e0dfd8;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:background .15s,transform .1s;background:#fff;}
+  .wcup.filled{background:#E6F1FB;border-color:#378ADD;}
+  .wcup:hover{transform:scale(1.08);}
+  .water-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#378ADD;}
+  .water-stat{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#888;margin-top:4px;}
+
+  .sleep-bars{display:flex;gap:6px;align-items:flex-end;height:100px;margin:8px 0;}
+  .sleep-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .sleep-bar{width:100%;border-radius:4px 4px 0 0;position:relative;overflow:hidden;}
+  .sleep-deep{position:absolute;bottom:0;left:0;right:0;background:#7F77DD;}
+  .sleep-rem{position:absolute;left:0;right:0;background:#AFA9EC;}
+  .sleep-light{position:absolute;top:0;left:0;right:0;background:#CECBF6;}
+  .sleep-lbl{font-size:10px;color:#999;}
+  .sleep-hr{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#1a1a1a;}
+
+  .hr-zones{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+  .hz{display:flex;align-items:center;gap:10px;}
+  .hz-label{font-size:12px;color:#1a1a1a;width:70px;flex-shrink:0;}
+  .hz-bar-bg{flex:1;height:10px;border-radius:99px;background:#f0efe8;overflow:hidden;}
+  .hz-bar{height:10px;border-radius:99px;}
+  .hz-min{font-size:11px;width:38px;text-align:right;flex-shrink:0;font-weight:500;}
+
+  @media(max-width:700px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .g2,.g3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="root">
+  <div class="hdr">
+    <div>
+      <div class="logo">PULSE<span>.</span></div>
+      <div class="sub">Health & Fitness Dashboard</div>
+    </div>
+    <div class="date-pill">Week of Mar 24 – 30, 2026</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi k1"><div class="lbl">Calories Burned</div><div class="val">3,842</div><div class="s">+12% vs last week</div><div class="dot"></div></div>
+    <div class="kpi k2"><div class="lbl">Active Minutes</div><div class="val">318</div><div class="s">Goal: 300 min ✓</div><div class="dot"></div></div>
+    <div class="kpi k3"><div class="lbl">Avg Heart Rate</div><div class="val">72 bpm</div><div class="s">Resting: 62 bpm</div><div class="dot"></div></div>
+    <div class="kpi k4"><div class="lbl">Total Steps</div><div class="val">52,410</div><div class="s">7,487 / day avg</div><div class="dot"></div></div>
+  </div>
+
+  <div class="section-label">Workouts & Activity</div>
+  <div class="g3">
+    <div class="card">
+      <div class="ct">Weekly Workout Overview</div>
+      <div class="cm">Calories burned per day by workout type</div>
+      <div class="legend-row">
+        <span class="li"><span class="ls" style="background:#E24B4A"></span>Cardio</span>
+        <span class="li"><span class="ls" style="background:#378ADD"></span>Strength</span>
+        <span class="li"><span class="ls" style="background:#1D9E75"></span>Flexibility</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="mainChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Daily Steps</div>
+      <div class="cm">Step count this week</div>
+      <div style="position:relative;width:100%;height:240px;"><canvas id="stepsChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Sleep & Recovery</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Sleep Tracker</div>
+      <div class="cm">Hours & stages per night</div>
+      <div class="legend-row">
+        <span class="li"><span class="ls" style="background:#CECBF6"></span>Light</span>
+        <span class="li"><span class="ls" style="background:#AFA9EC"></span>REM</span>
+        <span class="li"><span class="ls" style="background:#7F77DD"></span>Deep</span>
+      </div>
+      <div class="sleep-bars" id="sleepBars"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Heart Rate Zones</div>
+      <div class="cm">Weekly time in each zone</div>
+      <div class="hr-zones">
+        <div class="hz"><div class="hz-label">Peak</div><div class="hz-bar-bg"><div class="hz-bar" style="width:18%;background:#E24B4A;"></div></div><div class="hz-min" style="color:#E24B4A;">22 min</div></div>
+        <div class="hz"><div class="hz-label">Cardio</div><div class="hz-bar-bg"><div class="hz-bar" style="width:35%;background:#BA7517;"></div></div><div class="hz-min" style="color:#BA7517;">43 min</div></div>
+        <div class="hz"><div class="hz-label">Fat Burn</div><div class="hz-bar-bg"><div class="hz-bar" style="width:55%;background:#1D9E75;"></div></div><div class="hz-min" style="color:#1D9E75;">68 min</div></div>
+        <div class="hz"><div class="hz-label">Light</div><div class="hz-bar-bg"><div class="hz-bar" style="width:72%;background:#378ADD;"></div></div><div class="hz-min" style="color:#378ADD;">88 min</div></div>
+        <div class="hz"><div class="hz-label">Rest</div><div class="hz-bar-bg"><div class="hz-bar" style="width:100%;background:#D3D1C7;"></div></div><div class="hz-min" style="color:#888;">97 min</div></div>
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:0.5px solid #e0dfd8;">
+        <div style="font-size:12px;color:#999;margin-bottom:6px;">Avg max heart rate this week</div>
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:#E24B4A;">161 <span style="font-size:14px;color:#999;font-family:'DM Sans',sans-serif;font-weight:400;">bpm</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Nutrition & Weight</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Hydration Tracker</div>
+      <div class="cm">Tap cups to log — goal: 8 glasses/day</div>
+      <div class="water-val" id="waterVal">5 / 8 glasses</div>
+      <div class="water-grid" id="waterGrid"></div>
+      <div class="water-stat">
+        <span>Today's intake</span>
+        <span style="font-weight:500;color:#1a1a1a;" id="waterMl">1,250 ml</span>
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:0.5px solid #e0dfd8;">
+        <div class="legend-row" style="margin-bottom:0;">
+          <span class="li"><span class="ls" style="background:#378ADD;border-radius:99px;"></span>Weekly avg: 6.2 glasses/day</span>
+          <span class="li"><span class="ls" style="background:#1D9E75;border-radius:99px;"></span>Best day: 8 glasses</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Weight Trend</div>
+      <div class="cm">Last 8 weeks (kg)</div>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="weightChart"></canvas></div>
+      <div style="display:flex;gap:16px;margin-top:10px;">
+        <div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.5px;">Start</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#1a1a1a;">78.4 kg</div></div>
+        <div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.5px;">Current</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#1D9E75;">75.1 kg</div></div>
+        <div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.5px;">Goal</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#378ADD;">72.0 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Activities & Goals</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Recent Activities</div>
+      <div class="cm">Last 5 sessions</div>
+      <ul class="activity-list">
+        <li class="ai"><div class="aico" style="background:#FAECE7;">🏃</div><div><div class="an">Morning Run</div><div class="at">Today · 42 min</div></div><div class="ac" style="color:#E24B4A;">420 kcal</div></li>
+        <li class="ai"><div class="aico" style="background:#E6F1FB;">🏋️</div><div><div class="an">Weight Training</div><div class="at">Fri · 55 min</div></div><div class="ac" style="color:#378ADD;">310 kcal</div></li>
+        <li class="ai"><div class="aico" style="background:#E1F5EE;">🧘</div><div><div class="an">Yoga Flow</div><div class="at">Thu · 30 min</div></div><div class="ac" style="color:#1D9E75;">145 kcal</div></li>
+        <li class="ai"><div class="aico" style="background:#FAECE7;">🚴</div><div><div class="an">Cycling</div><div class="at">Wed · 60 min</div></div><div class="ac" style="color:#E24B4A;">530 kcal</div></li>
+        <li class="ai"><div class="aico" style="background:#FAEEDA;">🏊</div><div><div class="an">Swimming</div><div class="at">Tue · 45 min</div></div><div class="ac" style="color:#BA7517;">390 kcal</div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">Weekly Goals</div>
+      <div class="cm">Progress towards targets</div>
+      <div style="margin-top:6px;">
+        <div class="goal-item"><div class="gh"><span class="gl">Calorie Goal</span><span class="gp" style="color:#E24B4A;">96%</span></div><div class="gbg"><div class="gf" style="width:96%;background:#E24B4A;"></div></div></div>
+        <div class="goal-item"><div class="gh"><span class="gl">Active Minutes</span><span class="gp" style="color:#378ADD;">106%</span></div><div class="gbg"><div class="gf" style="width:100%;background:#378ADD;"></div></div></div>
+        <div class="goal-item"><div class="gh"><span class="gl">Step Count</span><span class="gp" style="color:#1D9E75;">75%</span></div><div class="gbg"><div class="gf" style="width:75%;background:#1D9E75;"></div></div></div>
+        <div class="goal-item"><div class="gh"><span class="gl">Workout Sessions</span><span class="gp" style="color:#BA7517;">83%</span></div><div class="gbg"><div class="gf" style="width:83%;background:#BA7517;"></div></div></div>
+        <div class="goal-item"><div class="gh"><span class="gl">Hydration</span><span class="gp" style="color:#7F77DD;">63%</span></div><div class="gbg"><div class="gf" style="width:63%;background:#7F77DD;"></div></div></div>
+        <div class="goal-item"><div class="gh"><span class="gl">Sleep Goal (8h)</span><span class="gp" style="color:#533AB7;">85%</span></div><div class="gbg"><div class="gf" style="width:85%;background:#533AB7;"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+new Chart(document.getElementById('mainChart'), {
+  type:'bar',
+  data:{
+    labels:days,
+    datasets:[
+      {label:'Cardio',data:[280,0,530,0,180,420,310],backgroundColor:'#E24B4A',borderRadius:4,borderSkipped:false},
+      {label:'Strength',data:[0,310,0,0,310,0,0],backgroundColor:'#378ADD',borderRadius:4,borderSkipped:false},
+      {label:'Flexibility',data:[0,0,0,145,0,0,120],backgroundColor:'#1D9E75',borderRadius:4,borderSkipped:false}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:'rgba(128,128,128,0.12)'},ticks:{font:{size:10},callback:v=>v+' kcal'},border:{display:false}}}}
+});
+
+new Chart(document.getElementById('stepsChart'), {
+  type:'bar',
+  data:{
+    labels:days,
+    datasets:[{data:[6200,8100,9300,6800,7400,8800,5810],backgroundColor:['#E24B4A','#378ADD','#1D9E75','#BA7517','#E24B4A','#7F77DD','#378ADD'],borderRadius:5,borderSkipped:false}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'rgba(128,128,128,0.12)'},ticks:{font:{size:10},callback:v=>(v/1000).toFixed(0)+'k'},border:{display:false}}}}
+});
+
+const sleepData=[
+  {day:'Mon',total:6.5,deep:1.2,rem:1.5,light:3.8},
+  {day:'Tue',total:7.2,deep:1.5,rem:1.8,light:3.9},
+  {day:'Wed',total:5.8,deep:0.9,rem:1.3,light:3.6},
+  {day:'Thu',total:8.1,deep:1.8,rem:2.0,light:4.3},
+  {day:'Fri',total:7.5,deep:1.6,rem:1.9,light:4.0},
+  {day:'Sat',total:8.4,deep:2.0,rem:2.1,light:4.3},
+  {day:'Sun',total:6.9,deep:1.3,rem:1.7,light:3.9}
+];
+const maxSleep=9;
+const barsEl=document.getElementById('sleepBars');
+sleepData.forEach(d=>{
+  const pct=d.total/maxSleep*100;
+  const deepPct=d.deep/d.total*100;
+  const remPct=d.rem/d.total*100;
+  const lightPct=d.light/d.total*100;
+  barsEl.innerHTML+=`<div class="sleep-bar-wrap">
+    <div class="sleep-bar" style="height:${pct}px;background:transparent;position:relative;">
+      <div class="sleep-light" style="height:${lightPct}%;top:0;"></div>
+      <div class="sleep-rem" style="height:${remPct}%;top:${lightPct}%;"></div>
+      <div class="sleep-deep" style="height:${deepPct}%;bottom:0;"></div>
+    </div>
+    <div class="sleep-hr">${d.total}h</div>
+    <div class="sleep-lbl">${d.day}</div>
+  </div>`;
+});
+
+new Chart(document.getElementById('weightChart'),{
+  type:'line',
+  data:{
+    labels:['W1','W2','W3','W4','W5','W6','W7','W8'],
+    datasets:[{
+      label:'Weight (kg)',
+      data:[78.4,77.9,77.5,76.8,76.4,75.9,75.4,75.1],
+      borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',
+      pointBackgroundColor:'#1D9E75',pointRadius:4,pointHoverRadius:6,
+      tension:0.4,fill:true,borderWidth:2
+    },{
+      label:'Goal',data:[72,72,72,72,72,72,72,72],
+      borderColor:'#378ADD',borderDash:[5,4],pointRadius:0,borderWidth:1.5,fill:false
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{min:70,max:80,grid:{color:'rgba(128,128,128,0.12)'},ticks:{font:{size:10},callback:v=>v+' kg'},border:{display:false}}}}
+});
+
+let filled=5;
+const waterGrid=document.getElementById('waterGrid');
+function renderWater(){
+  waterGrid.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='wcup'+(i<filled?' filled':'');
+    d.innerHTML='💧';
+    d.onclick=()=>{filled=(i<filled&&i===filled-1)?filled-1:i+1;renderWater();};
+    waterGrid.appendChild(d);
+  }
+  document.getElementById('waterVal').textContent=filled+' / 8 glasses';
+  document.getElementById('waterMl').textContent=(filled*250).toLocaleString()+' ml';
+}
+renderWater();
+</script>
+</body>
+</html>
